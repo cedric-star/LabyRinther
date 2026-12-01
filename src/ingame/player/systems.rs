@@ -113,7 +113,6 @@ pub fn weapon_use(
     items: Res<Items>,
     player_data: Single<(&Inventory, &Transform, &mut Attacker), With<Player>>,
     show_inventory: Single<&InventoryShow, With<InventoryRoot>>,
-    mut commands: Commands,
     windows: Query<&Window, With<PrimaryWindow>>,
     camera: Single<(&Camera, &GlobalTransform), With<Camera2d>>,
     net: Option<ResMut<NetClient>>, //nur auf client vorhanden

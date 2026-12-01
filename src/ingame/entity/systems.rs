@@ -2,6 +2,8 @@ use bevy::prelude::*;
 use crate::ingame::entity::structs::*;
 use crate::ingame::entity::enemy_waves::*;
 use crate::ingame::entity::enemy::*;
+use crate::ingame::items::attack::structs::*;
+use crate::ingame::items::structs::*;
 
 pub fn draw_enemy_health_bar(
     enemies: Query<&Health, With<Enemy>>,
@@ -32,3 +34,20 @@ pub fn despawn_enemy_by_health(
     }
 }
 
+
+
+pub fn enemy_attack(
+    mut enemies: Query<(&Enemy, &mut Attacker), With<Enemy>>,
+) {
+    for (enemy, mut attacker) in &mut enemies {
+        if attacker.active.is_some() || attacker.cooldown_left > 0.0 { continue; }
+        
+        attacker.active = Some(ActiveAttack {
+            item: enemy.weapon,
+            elapsed: 0.0,
+            hit_fired: false,
+            aim: Vec2::new(33.0, 2.0).normalize(),
+            hit_entities: Vec::new(),
+        })
+    }
+}

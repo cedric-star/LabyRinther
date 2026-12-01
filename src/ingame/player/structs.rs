@@ -10,6 +10,7 @@ use crate::constants::*;
 use crate::ingame::animation::*;
 use crate::ingame::items::attack::structs::*;
 use crate::ingame::structs::*;
+use crate::ingame::entity::util::*;
 
 #[derive(Component)]
 #[require(Transform, Stats, Health, Mana, Inventory, Equipment, Attacker, Hittable)]
@@ -100,22 +101,8 @@ impl Player {
                     Transform::default(),
                     clips,
                     timer,
-                ), (
-                    HandPivot,
-                    Visibility::default(),
-                    Transform::default(),
-                    children![(
-                        HeldItemSprite,
-                        Sprite::default(),
-                        Anchor::BOTTOM_LEFT, //weil sprite mittig starten soll
-                        Visibility::Hidden,
-                        Sensor,
-                        Collider::compound(vec![(Vec2::new(16.0, 16.0), 0.0, Collider::rectangle(32.0, 32.0))]),
-                        ColliderDisabled, 
-                        CollisionLayers::new(Layer::PlayerWeapon, [Layer::Enemy]),
-                        CollidingEntities::default(),
-                    )]
-                )
+                ), 
+                get_hand_bundle(),
             ],
         )
     }

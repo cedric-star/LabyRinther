@@ -1,6 +1,8 @@
 use bevy::prelude::*;
+use bevy::sprite::Anchor;
 use rand::prelude::*;
 use avian2d::prelude::*;
+use crate::ingame::entity::util::get_hand_bundle;
 use crate::ingame::player::structs::*;
 use crate::settings::settings::*;
 use crate::components::*;
@@ -183,7 +185,8 @@ pub fn get_enemy_bundle(
                 Sprite { custom_size: Some(Vec2::new(35.0, 2.0)), color: Color::srgb(0.5, 0.1, 0.1), ..default() },
                 Transform::from_xyz(0.0, (PLAYER_HEIGHT / 2.0) + 2.0, ZLayer::EnemyHealthBarBackground.z()),
                 EnemyHealthBarBackground,
-            ),
+            ), 
+            get_hand_bundle(),
         ],
     )
 }

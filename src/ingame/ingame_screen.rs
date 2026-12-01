@@ -127,6 +127,7 @@ pub fn ingame_plugin(app: &mut App) {
                 spawn_enemy_near_player.run_if(enemy_spawn_ready),
                 tick_enemy_spawn_timer,
                 draw_enemy_health_bar, // läuft überall: Geister haben Health + EnemyHealthBar
+                enemy_attack //erstmal durchgehend angreifen
             ).run_if(in_state(GameState::InGame)),
         )
 
