@@ -197,6 +197,37 @@ impl Direction {
             Direction::South
         }
     }
+
+    //nimmt eine direktion und gibt angle zurück,
+    //baut halbkreis in diese richtung auf (north -> obere hälfte im kreis, east -> rechte kreishälfte ausgefüllt, ...)
+    pub fn to_half_circle(&self) -> (f32, f32) {
+        let quarter = std::f32::consts::TAU / 4.0;
+        let tau = self.to_tau();
+        
+        (tau - quarter, tau + quarter)
+    }
+
+    pub fn to_tau(&self) -> f32 {
+        use Direction::*;
+        let tau = std::f32::consts::TAU;
+
+        match self {
+            North => { tau / 4.0 }
+            East => { 0.0 }
+            South => { 3.0 * tau * 4.0 }
+            West => { tau / 2.0 }
+        }
+    }
+
+    pub fn opposite(&self) -> Direction {
+        use Direction::*;
+        match self {
+            North => { South }
+            South => { North }
+            East => { West }
+            West => { East }
+        }
+    }
 }
 #[derive(Component,Clone, Copy, Debug, Hash, Eq, PartialEq)]
 pub enum RoomType {

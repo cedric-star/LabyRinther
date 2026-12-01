@@ -1,14 +1,15 @@
 use bevy::prelude::*;
-use rand::prelude::*;
 use avian2d::prelude::*;
+
 use crate::ingame::items::structs::*;
 use crate::ingame::items::modifier::*;
 use crate::ingame::items::attack::structs::*;
 use crate::components::*;
 use crate::ingame::entity::structs::*;
+use crate::ingame::entity::structs::*;
 
 #[derive(Component)]
-#[require(Transform, Velocity, Stats, Health, Mana, Equipment, Attacker, Hittable, CollidingEntities)]
+#[require(Transform, Velocity, Stats, Health, Mana, Equipment, Attacker, Hittable, CollidingEntities, WasColliding)]
 pub struct Enemy {
     pub weapon: ItemId,
     pub heading: Direction,
@@ -66,18 +67,32 @@ impl Default for StandingMovementState {
 
 #[derive(PartialEq, Clone, Copy, Debug)]
 pub struct WalkingMovementState {
-    pub current: f32,//how long is waling
+    pub current: f32,//how long is walking
     pub max: f32,  //how long should be walking
     pub direction: Vec2, //laufrichtung
 }
 
-impl Default for WalkingMovementState {
-    fn default() -> Self {
+impl WalkingMovementState {
+    pub fn rand() -> Self {
         let random_radians = rand::random_range(0.0..std::f32::consts::TAU); //tau == 2*pi == kreis
         Self {
             current: 0.0,
             max: rand::random_range(1.0..=3.0),
             direction: Vec2::from_angle(random_radians),
+        }
+    }
+
+    pub fn rand_away_from_wall(heading: Vec2) -> Self {
+        //gegenrichtung zu richungsvektor heading (als kompass)
+        let opposite = Direction::from_vec(heading).opposite();
+
+        //halbkreis dieser richtung
+        let (from, to) = opposite.to_half_circle();
+        let angle = Vec2::from_angle(rand::random_range(from..to));
+        Self {
+            current: 0.0,
+            max: rand::random_range(1.0..=3.0),
+            direction: angle,
         }
     }
 }

@@ -6,6 +6,7 @@ use crate::ingame::items::modifier::*;
 use crate::world::grid::*;
 use crate::ingame::entity::enemy::*;
 use crate::net::RemotePlayer;
+use crate::ingame::entity::structs::*;
 
 //hat ein enemy einen player gesehen? -> dann soll verfolgung aufgenommen werden!
 pub fn set_enemy_player_seen(
@@ -25,41 +26,56 @@ pub fn set_enemy_player_seen(
 }
 
 
+
 //schaltet zwischen movementstate(warten, laufen, ...)
 pub fn set_enemy_movement(
-    mut enemies: Query<(&mut Enemy, &CollidingEntities)>,
+    mut enemies: Query<(&mut Enemy, &mut WasColliding, &CollidingEntities)>,
     time: Res<Time>,
 ) {
+    //zeit seit letzter systemausführung erfassen
     let delta_t = time.delta_secs();
 
-    for (mut enemy, colliding) in &mut enemies {
+    //durch alle enemies iterieren + ob er schon kollidiert ist + ob er gerade kollidiert
+    for (mut enemy, mut was_colliding, colliding) in &mut enemies {
+
+        //mobementstate extrahieren
         let mut w_state = match &mut enemy.target {
             EnemyTarget::Nothing(s) => { s }
             _ => { continue; }
         };
 
+        //wenn eine collision da ist (egal womit) dann richtung ändern und laufen
+        let is_colliding = !colliding.is_empty();
+        let new_collision = is_colliding && !was_colliding.0;
+        was_colliding.0 = is_colliding;
+
         let mut next_state: Option<MovementState> = None;
 
-        //wenn eine collision da ist (egal womit) dann richtung ändern und laufen
-        if !colliding.is_empty() { 
-            next_state = Some(MovementState::Walking(WalkingMovementState::default()));
-        }        
-
-        match &mut w_state {
-            MovementState::Standing(s) => {
-                s.current += delta_t;
-                if s.current >= s.max { next_state = Some(MovementState::Walking(WalkingMovementState::default()))}
+        if new_collision {
+            match w_state {
+                MovementState::Walking(w) => {
+                    let dir = w.direction;
+                    next_state = Some(MovementState::Walking(WalkingMovementState::rand_away_from_wall(dir)));
+                }
+                MovementState::Standing(_) => { }
             }
-            MovementState::Walking(w) => {
-                w.current += delta_t;
-                if w.current >= w.max { next_state = Some(MovementState::Standing(StandingMovementState::default()))}
+            
+        } else {
+            match &mut w_state {
+                MovementState::Standing(s) => {
+                    s.current += delta_t;
+                    if s.current >= s.max { next_state = Some(MovementState::Walking(WalkingMovementState::rand()))}
+                }
+                MovementState::Walking(w) => {
+                    w.current += delta_t;
+                    if w.current >= w.max { next_state = Some(MovementState::Standing(StandingMovementState::default()))}
+                }
             }
         }
 
         if let Some(state) = next_state {
             *w_state = state;
         }
-
     }
 }
 

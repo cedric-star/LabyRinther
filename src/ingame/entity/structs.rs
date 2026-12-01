@@ -1,8 +1,4 @@
 use bevy::prelude::*;
-use crate::ingame::items::structs::*;
-use crate::ingame::items::modifier::*;
-use crate::ingame::items::attack::structs::*;
-use crate::components::*;
 
 #[derive(Component)]
 pub struct MyEntity;
@@ -27,3 +23,6 @@ pub struct Velocity {
 
 #[derive(Component, Default)]
 pub struct Hittable;
+
+#[derive(Component, Default)]
+pub struct WasColliding(pub bool);//zeigt an, ob man kolisiert ist, kann direkt auf false gesetzt werden, obwohl collision noch da ist

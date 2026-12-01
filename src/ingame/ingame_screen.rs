@@ -61,8 +61,8 @@ pub fn ingame_plugin(app: &mut App) {
         .add_systems(
             FixedUpdate,
             (
-                set_enemy_movement.run_if(has_authority), // NEU
-                move_enemies.run_if(has_authority),      // NEU
+                set_enemy_movement.run_if(has_authority), 
+                move_enemies.run_if(has_authority),     
             ).chain().run_if(in_state(GameState::InGame)),
         )
         //---------
