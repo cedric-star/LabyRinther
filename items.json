@@ -57,7 +57,8 @@
     "weapon": {
       "base": {
         "damage": 35.0,
-        "knockback": 500.0
+        "knockback": 500.0,
+        "attack_from": 20.0
       },
       "kind": {
         "type": "dagger",

@@ -186,7 +186,9 @@ pub fn get_enemy_bundle(
                 Transform::from_xyz(0.0, (PLAYER_HEIGHT / 2.0) + 2.0, ZLayer::EnemyHealthBarBackground.z()),
                 EnemyHealthBarBackground,
             ), 
-            get_hand_bundle(),
+            get_hand_bundle(
+                CollisionLayers::new(Layer::EnemyWeapon, [Layer::Player])
+            ),
         ],
     )
 }

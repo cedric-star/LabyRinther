@@ -24,7 +24,8 @@ impl Default for Mana {
     }
 }
 
-pub fn get_hand_bundle() -> impl Bundle {
+pub fn get_hand_bundle(layers: CollisionLayers) -> impl Bundle {
+
     (
         HandPivot,
         Visibility::default(),
@@ -37,7 +38,7 @@ pub fn get_hand_bundle() -> impl Bundle {
             Sensor,
             Collider::compound(vec![(Vec2::new(16.0, 16.0), 0.0, Collider::rectangle(32.0, 32.0))]),
             ColliderDisabled, 
-            CollisionLayers::new(Layer::PlayerWeapon, [Layer::Enemy]),
+            layers,
             CollidingEntities::default(),
         )]
     )

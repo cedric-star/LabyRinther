@@ -1,0 +1,2 @@
+- gegner wellen: anzahl gegner pro welle ist fest 5 aber lässt sich iwi nicht korekt änder
+    -> über ressource oder so setzen 

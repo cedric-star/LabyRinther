@@ -1,11 +1,11 @@
 use bevy::prelude::*;
 use avian2d::prelude::*;
 
+use crate::constants::PLAYER_WIDTH;
 use crate::ingame::items::structs::*;
 use crate::ingame::items::modifier::*;
 use crate::ingame::items::attack::structs::*;
 use crate::components::*;
-use crate::ingame::entity::structs::*;
 use crate::ingame::entity::structs::*;
 
 #[derive(Component)]
@@ -15,6 +15,7 @@ pub struct Enemy {
     pub heading: Direction,
     pub target: EnemyTarget,
     pub stop_distance: f32,
+    pub size: f32, //in px: durchmesser oder quadratlänge seite
 }
 
 #[derive(Component, PartialEq)]
@@ -40,6 +41,7 @@ impl Enemy {
             )),
             stop_distance: 4.0,
             heading: Direction::North,
+            size: PLAYER_WIDTH,
         }
     }
 }

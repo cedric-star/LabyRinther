@@ -2,6 +2,7 @@ use bevy::prelude::*;
 use serde::{Serialize, Deserialize};
 use crate::ingame::items::structs::*;
 
+
 ////definition einer waffe
 #[derive(Clone, Copy, Debug, Serialize, Deserialize)]
 pub struct WeaponDef {// eigentliche waffe mit stats
@@ -13,6 +14,7 @@ pub struct WeaponDef {// eigentliche waffe mit stats
 pub struct WeaponBase {
     pub damage: f32,
     pub knockback: f32,
+    pub attack_from: f32, //direkter abstand zwischen angreifer und ziel in pixeln, ab diesem abstand wird angegriffen (von enemies)
 }
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize)]
@@ -23,7 +25,7 @@ pub enum WeaponKind {
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize)]
 pub struct DaggerDef {
-    pub distance: f32, //von player mitt zu dieser entfernung in maus richtung eine linie: alles in der linie ist getroffen, in pixeln 
+    pub distance: f32, //von player mitte zu dieser entfernung in maus richtung eine linie: alles in der linie ist getroffen, in pixeln 
     pub duration: f32, //zeit von klick über ausgefahrenen dolch zurück zum normalen zustand in sekunden
     pub hit_at: f32, //zeit punk zwischen 0 - duration, an dem es als physischer hit zählt
     pub cooldown: f32, //zeit nach duration (animations- ) ende, die gewartet wird bis nächsten angriff
@@ -46,6 +48,17 @@ pub struct ActiveAttack {
     pub hit_entities: Vec<Entity>,
 }//attack zustand ende
 
+impl ActiveAttack {
+    pub fn new(item: ItemId, aim: Vec2) -> Self {
+        ActiveAttack { 
+            item,
+            elapsed: 0.0, 
+            hit_fired: false, 
+            aim,
+            hit_entities: Vec::new()
+        }
+    }
+}
 
 //löst dann aus, wenn hit_at in attack_timing erreicht wird und speichert wichtige infos
 //message die gesetzt und ausgelesen wird
