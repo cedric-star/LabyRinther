@@ -30,15 +30,13 @@ pub fn health_regen(mut q: Query<(&mut Health, &Stats), With<Player>>) {
     }
 }
 
-//wenn inventar unsichtbar und item das man benutzen kann ausgerüstet ist, dann benutzen
+//wenn item das man benutzen kann ausgerüstet ist, dann benutzen
 pub fn use_item_system(
     mouse: Res<ButtonInput<MouseButton>>,
-    show_inventory: Single<&InventoryShow, With<InventoryRoot>>,
     items: Res<Items>,
     mut q: Query<(&mut Inventory, &mut Stats), With<Player>>,
 ) {
     if !mouse.just_pressed(MouseButton::Right) { return; }
-    if show_inventory.0 == true { return; }
 
     let Ok((mut inv, mut stats)) = q.single_mut() else { return };
     use_selected_item(&items, &mut inv, &mut stats);
@@ -112,7 +110,6 @@ pub fn weapon_use(
     mouse: Res<ButtonInput<MouseButton>>,
     items: Res<Items>,
     player_data: Single<(&Inventory, &Transform, &mut Attacker), With<Player>>,
-    show_inventory: Single<&InventoryShow, With<InventoryRoot>>,
     windows: Query<&Window, With<PrimaryWindow>>,
     camera: Single<(&Camera, &GlobalTransform), With<Camera2d>>,
     net: Option<ResMut<NetClient>>, //nur auf client vorhanden
@@ -127,7 +124,6 @@ pub fn weapon_use(
     //dann angriffe im Attacker als vec<opt<...>> speichern
     if attacker.active.is_some() || attacker.cooldown_left > 0.0 { return; }
 
-    if show_inventory.0 == true { return; }
     let Some(item) = inventory.hotbar[inventory.selected].stack else { return; };
     let item = items.0
         .get(&item.id)

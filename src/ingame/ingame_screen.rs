@@ -55,14 +55,13 @@ pub fn ingame_plugin(app: &mut App) {
             (
                 controls, //spieler mit wasd bewegen
                 load_map, //map laden (chunks, ...) für player, um chunksize
-                move_enemies.run_if(has_authority), // NEU: nur Host/Singleplayer simuliert Gegner
             ).run_if(in_state(GameState::InGame)),
         )
         .add_systems(
             FixedUpdate,
             (
                 set_enemy_movement.run_if(has_authority), 
-                move_enemies.run_if(has_authority),     
+                move_enemies.run_if(has_authority), //nur Host/Singleplayer simuliert Gegner
             ).chain().run_if(in_state(GameState::InGame)),
         )
         //---------
@@ -74,28 +73,33 @@ pub fn ingame_plugin(app: &mut App) {
         .add_systems(
             Update,
             (
+                show_inventory, //zeigt inventar an, anhand von ingame state
+                update_hotbar_items_ui,
+
+                set_hotkeys,
+                update_selected_hotbar_slot_ui,
+                mov_cam,
+            ).run_if(in_state(GameState::InGame))
+        )
+
+        //systeme für inventar dinge zeichnen
+        .add_systems(
+            Update,
+            (
                 //crafting
                 set_craftable_items.run_if(on_timer(Duration::from_millis(200))),
                 craftable_click,
-
-                //items im ui anhand von informationen anzeigen
                 update_cursor_visual,
                 update_equipment_ui,
                 sync_craftable_ui,
                 update_inventory,
-                update_hotbar_items_ui,
+                inventory_click.before(update_inventory),
 
                 //tooltips
                 update_inventory_info_text,
                 update_euqipped_info_text,
                 craftable_hover,
-
-                //andere
-                set_hotkeys,
-                update_selected_hotbar_slot_ui,
-                inventory_click.before(update_inventory),
-                mov_cam,
-            ).run_if(in_state(GameState::InGame))
+            ).run_if(in_state(InGameState::InventoryOpen))
         )
 
         //health/mana/armor systeme

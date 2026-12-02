@@ -7,13 +7,34 @@ use crate::ingame::inventory::structs::*;
 use crate::ingame::inventory::util::*;
 use crate::ingame::structs::*;
 use crate::ingame::items::modifier::*;
+use crate::components::*;
+
+pub fn show_inventory(
+    mut inventory_show: Query<&mut Visibility, With<InventoryRoot>>,
+    state: Res<State<InGameState>>,
+) {
+    
+
+    for mut visibility in &mut inventory_show {       
+        if state.get() == &InGameState::InventoryOpen {
+            if *visibility == Visibility::Hidden {
+                *visibility = Visibility::Visible;
+            }
+        } else {
+            if *visibility == Visibility::Visible {
+                *visibility = Visibility::Hidden;
+            }
+        }
+    }
+}
 
 //setzt kästchen in hotbar um ausgeählten slot und setzt es im inventory struct
 // aktiviert auc mit e inventar
 pub fn set_hotkeys(
     keys: Res<ButtonInput<KeyCode>>,
     mut inventory: Single<&mut Inventory, With<Player>>,
-    mut inventory_show: Query<(&mut InventoryShow, &mut Visibility)>,
+    state: Res<State<InGameState>>,
+    mut next: ResMut<NextState<InGameState>>,
 ) {
 
     if keys.pressed(KeyCode::Digit1) {
@@ -41,15 +62,12 @@ pub fn set_hotkeys(
 
     // go to inventory
     if keys.just_pressed(KeyCode::KeyE) {
-        for (mut inv, mut visibility) in &mut inventory_show {
-            if *visibility == Visibility::Hidden {
-                *visibility = Visibility::Visible;
-                inv.0 = true;
-            } else {
-                *visibility = Visibility::Hidden;
-                inv.0 = false;
-            }
+        match state.get() {
+            InGameState::GameView => next.set(InGameState::InventoryOpen),
+            InGameState::InventoryOpen => next.set(InGameState::GameView),
         }
+        /*
+ */
     }
 
 }

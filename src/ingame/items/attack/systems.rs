@@ -137,7 +137,6 @@ pub fn animate_held_item(
             let Some(item) = items.0.get(&enemy.weapon) else { continue; };
             let handle = asset_server.load(item.asset.clone());
             if sprite.image != handle { sprite.image = handle; }
-            println!("enemyheading: {:?}", enemy.heading);
             tf.rotation = Quat::from_rotation_z(enemy.heading.to_tau() - 45.0_f32.to_radians());
         }
 

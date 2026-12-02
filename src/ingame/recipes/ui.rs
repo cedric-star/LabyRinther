@@ -16,7 +16,6 @@ pub fn get_craftable_item_field(
     (
         IngameUi,
         GameEntity,
-        InventoryShow(false),
         CraftableList,
         Node {
             position_type: PositionType::Absolute,

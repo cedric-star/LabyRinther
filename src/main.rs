@@ -73,6 +73,7 @@ fn main() {
         .add_plugins(DefaultPlugins.set(ImagePlugin::default_nearest()))
         .add_plugins(PhysicsPlugins::default().with_length_unit(32.0))
         .init_state::<GameState>()
+        .add_sub_state::<InGameState>()
         .init_resource::<Items>()
         .init_resource::<Recipes>()
         .init_resource::<GameSettings>()

@@ -10,6 +10,14 @@ pub enum GameState {
     Join, //bildschirm zum verbinden mit host
 }
 
+#[derive(Clone, Copy, Default, Eq, PartialEq, Debug, Hash, SubStates)]
+#[source(GameState = GameState::InGame)]
+pub enum InGameState {
+    #[default]
+    GameView,
+    InventoryOpen,
+}
+
 #[derive(Resource, Default, Debug)]
 pub struct LastState(pub Option<GameState>);
 
