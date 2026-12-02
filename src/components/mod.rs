@@ -214,7 +214,7 @@ impl Direction {
         match self {
             North => { tau / 4.0 }
             East => { 0.0 }
-            South => { 3.0 * tau * 4.0 }
+            South => { 3.0 * tau / 4.0 }
             West => { tau / 2.0 }
         }
     }

@@ -1,5 +1,7 @@
+use bevy::ecs::schedule::MultiThreadedExecutor;
 use bevy::prelude::*;
 use avian2d::prelude::*;
+use crate::components::Direction;
 use crate::ingame::animation::*;
 use crate::ingame::player::structs::*;
 use crate::ingame::items::modifier::*;
@@ -82,7 +84,7 @@ pub fn set_enemy_movement(
 //bewege enemies: rumlaufen oder in richtung player
 pub fn move_enemies(
     time: Res<Time>,
-    mut enemies: Query<(&mut LinearVelocity, &Transform, &mut Anim, &Enemy, &Stats)>,
+    mut enemies: Query<(&mut LinearVelocity, &Transform, &mut Anim, &mut Enemy, &Stats)>,
     players: Query<&Transform, (Or<(With<Player>, With<RemotePlayer>)>, Without<Enemy>)>
 ) {
     const ACCEL: f32 = 8.0;
@@ -90,7 +92,7 @@ pub fn move_enemies(
     //für bewegung: beschleunigung
     let t = (ACCEL * time.delta_secs()).min(1.0);
 
-    for (mut l_vel, transform, mut anim, enemy, stats) in &mut enemies {
+    for (mut l_vel, transform, mut anim, mut enemy, stats) in &mut enemies {
 
         //nächsten spieler finden
         let Some(p_pos) = players.iter()
@@ -103,14 +105,24 @@ pub fn move_enemies(
         else { continue };
 
         //in welche richtung soll der Enemy laufen? -> None = stehen bleiben
+        let mut new_direction: Option<Direction> = None;
         let dir: Option<Vec2> = match &enemy.target {
             EnemyTarget::Nothing(MovementState::Standing(_)) => None,
-            EnemyTarget::Nothing(MovementState::Walking(w)) => Some(w.direction),
+            EnemyTarget::Nothing(MovementState::Walking(w)) => {
+                new_direction = Some(Direction::from_vec(w.direction));
+                Some(w.direction)
+            },
             EnemyTarget::NextPlayer => {
                 let to_player = p_pos - transform.translation.truncate();
+                new_direction = Some(Direction::from_vec(to_player));
                 (to_player.length() > enemy.stop_distance).then(|| to_player.normalize())
+
             }
+            
         };
+        if let Some(dir) = new_direction {
+            enemy.heading = dir;
+        }
 
         //gschwindigkeit und passende animation
         let (desired, new_anim) = match dir {

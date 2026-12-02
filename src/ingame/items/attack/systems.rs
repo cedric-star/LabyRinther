@@ -6,6 +6,7 @@ use crate::ingame::items::attack::structs::*;
 use crate::ingame::entity::structs::*;
 use crate::ingame::entity::enemy::*;
 
+
 //setzt im active attack cooldown/hit zeiten
 //setzt active attack auf none wenn zeit vorbei
 pub fn set_attacker(
@@ -71,7 +72,7 @@ pub fn animate_held_item(
     mut commands: Commands,
     items: Res<Items>,
     asset_server: Res<AssetServer>,
-    attackers: Query<&Attacker>,
+    attackers: Query<(&Attacker, Option<&Enemy>)>,
     pivots: Query<&ChildOf, With<HandPivot>>,
     mut sprites: Query<(
         Entity,
@@ -84,9 +85,11 @@ pub fn animate_held_item(
 ) {
     for (entity, parent, mut tf, mut vis, mut sprite, is_disabled) in &mut sprites {
         let Ok(pivot_parent) = pivots.get(parent.parent()) else { continue; };
-        let Ok(attacker) = attackers.get(pivot_parent.parent()) else {continue; };
+        let Ok((attacker, enemy)) = attackers.get(pivot_parent.parent()) else {continue; };
 
         let mut visible = false;    //ob waffe sichtbar ist
+
+        
         let mut hit_window = false; //ob collider aktiv ist
 
         //wenn aktier attack am laufen ist
@@ -128,6 +131,14 @@ pub fn animate_held_item(
                     }
                 }
             }
+        } else if let Some(enemy) = enemy {
+            visible = true;
+            //bild einmalig setzen, nur wenn sich es ändert, neu setzen
+            let Some(item) = items.0.get(&enemy.weapon) else { continue; };
+            let handle = asset_server.load(item.asset.clone());
+            if sprite.image != handle { sprite.image = handle; }
+            println!("enemyheading: {:?}", enemy.heading);
+            tf.rotation = Quat::from_rotation_z(enemy.heading.to_tau() - 45.0_f32.to_radians());
         }
 
         //sprite zurücksetzen wenn unsichtbar
