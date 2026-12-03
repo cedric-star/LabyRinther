@@ -206,7 +206,6 @@ pub fn inventory_click(
 
     for (slot_cords, hovered) in &grid_slots {
         if !hovered.get() { continue; }
-        println!("pressed: {}|{}", slot_cords.0, slot_cords.1);
         let Some(slot) = inventory.slot_mut(slot_cords.0, slot_cords.1) else { return; };
         apply_click(&mut cursor.0, &mut slot.stack, left, None, &items);
         return;
@@ -320,4 +319,17 @@ pub fn update_inventory_info_text(
     node.left = px(pos.x + 16.0);
     node.top = px(pos.y + 16.0);
     vis.set_if_neq(Visibility::Visible);
+}
+
+pub fn hide_tooltips(
+    mut tooltips: Query<&mut Visibility, (With<CursorItemInfoText>, Without<CursorItemVisual>)>,
+    mut cursor_items: Query<&mut Visibility, (With<CursorItemVisual>, Without<CursorItemInfoText>)>,
+) {
+    for mut vis in &mut tooltips {
+        vis.set_if_neq(Visibility::Hidden);
+    }
+
+    for mut vis in &mut cursor_items {
+        vis.set_if_neq(Visibility::Hidden);
+    }
 }

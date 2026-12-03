@@ -1,46 +1,161 @@
+use core::hash;
+
 use bevy::prelude::*;
 use crate::ingame::inventory::structs::*;
 use crate::ingame::items::structs::*;
 
 pub fn apply_click(
-    held: &mut Option<ItemStack>,
-    slot: &mut Option<ItemStack>,
-    left: bool,
-    restriction: Option<EquipSlot>,
-    items: &Items,
+    mut held: &mut Option<ItemStack>,//auswahl schwebend am cursor
+    mut slot: &mut Option<ItemStack>,//inventarslot, auf den geklickt wird
+    left: bool, //ob links oder rechtklick gedrückt wurde
+    restriction: Option<EquipSlot>, //ob der inventarslot ein equipmentslot ist
+    items: &Items, //item hashmap
 ) {
+    //linksklick: ganzen stack
     if left {
         match (*held, *slot) {
-            (None, s) => { *held = s; *slot = None; }
-            // Ablegen nur, wenn der Slot das Item akzeptiert
-            (Some(h), _) if !can_place(restriction, h.id, &items) => {}
-            (Some(h), None) => { *slot = Some(h); *held = None; }
-            (Some(h), Some(s)) if h.id == s.id => {
-                let max = items.0.get(&s.id).unwrap().max_stack;
-                let total = h.count + s.count;
-                let put = total.min(max);
-                *slot = Some(ItemStack { id: s.id, count: put });
-                *held = (total > put).then(|| ItemStack { id: h.id, count: total - put });
+            //itemstack schwebend auf leeren platz ablgegen
+            (Some(h), None) => {
+                if can_place(restriction, h.id, items) {//nur wenn platzierbar
+                    *slot = Some(h); //tauschen
+                    *held = None; //schwebende auswahl leeren, sonst dupliziert    
+                } 
             }
-            (Some(h), Some(s)) => { *slot = Some(h); *held = Some(s); } // tauschen
-        }
-    } else {
-        match (*held, *slot) {
+
+            //nichts in auswahl -> alle items aus inventar aufnehmen in schwebende anzeige
             (None, Some(s)) => {
-                *held = Some(ItemStack { id: s.id, count: 1 });
-                *slot = (s.count > 1).then(|| ItemStack { id: s.id, count: s.count - 1 });
+                if is_secret(restriction) { return; }
+
+                *held = Some(s); //tauschen
+                *slot = None; //slot leeren, sonst wird dupliziert
             }
-            (Some(h), Some(s)) if h.id == s.id => {
-                if h.count < items.0.get(&h.id).unwrap().max_stack {
-                    *held = Some(ItemStack { id: h.id, count: h.count + 1 });
-                    *slot = (s.count > 1).then(|| ItemStack { id: s.id, count: s.count - 1 });
+
+            //wenn beides voll ist tauschen, wenns die gleichen items sind im inventar ablegen
+            (Some(h), Some(s)) => {
+                if is_secret(restriction) { return; }
+
+                let Some(max_count) = items.0.get(&h.id).map(|i| i.max_stack) else { return; };
+
+                if h.id == s.id {//wenn items gleich, alles im inventar ablegen, max count berücksichtigen
+                    if restriction.is_some() { return; }//gleiches muss nicht mit gleichem ausgetauscht werden, equipmentslots sind eh nur 1 item groß
+                    let mut new_held: Option<ItemStack> = None;
+                    let mut new_slot: Option<ItemStack> = None;
+                    let count = h.count + s.count;
+
+                    if count > max_count { //wenn insgesamt zu viele items für einen slot, dann rest in schwebender anzeige behalten
+                        new_held = Some(ItemStack {
+                            id: h.id,
+                            count: count - max_count
+                        });
+                        new_slot = Some(ItemStack {
+                            id: h.id,
+                            count: max_count,
+                        });
+                    } else {//wenns passt, alles in inventarslot, held slot am cursor ist schon none
+                        new_slot = Some(ItemStack {
+                            id: h.id,
+                            count,
+                        });
+                    }
+
+                    //neu zuweisen
+                    *held = new_held;
+                    *slot = new_slot;
+                } else { //items in auswahl und slot unterschiedlich -> tauschen
+                    if !can_place(restriction, h.id, items) { return; }//nichts tun, wenn nicht platzierbar
+                    *held = Some(s);
+                    *slot = Some(h);
                 }
             }
-            _ => {}
+            (None, None) => {}//wenn in keinen slots irgendetwas drinn...
         }
+    } else {//beir rechtklick
+        match (*held, *slot) {
+            //einzelnes item aus schwebende anzeige in slot ablegen
+            (Some(h), None) => {
+                //nur wenn platzierbar
+                if !can_place(restriction, h.id, items) { return; }
+
+                //von schwebender anzeige eins vom stack abziehen
+                let new_held = ItemStack {
+                    id: h.id,
+                    count: h.count - 1,
+                };
+
+                //schwebende anzeige muss none sein, wenn < 1
+                if new_held.count < 1 { *held = None; }
+                else { *held = Some(new_held); }
+
+                //einzelnes item in leeren slot
+                *slot = Some(ItemStack { id: h.id, count: 1 });
+            }
+
+            //einzelnes item aus stack in schwebende anzeige holen
+            (None, Some(s)) => {
+                //wenn ein secret slot, nichts holen
+                if is_secret(restriction) { return; }
+
+                //schwebende anzeige auf 1 setzen (von leer)
+                *held = Some(ItemStack { id: s.id, count: 1 });
+
+                //neuen slot - 1 item vom stack
+                let new_slot = ItemStack {
+                    id: s.id,
+                    count: s.count - 1,
+                };
+
+                //neuen slot auf none, wenn keine items
+                if new_slot.count < 1 { *slot = None; }
+                else { *slot = Some(new_slot); }
+            }
+
+            //in beiden ist etwas drinne
+            (Some(h), Some(s)) => {
+                //wenn ein secret slot, nichts holen
+                if is_secret(restriction) { return; }
+
+                //wenn für equipslot item nicht passt, dann abbrechn
+                if !can_place(restriction, h.id, items) { return; }
+
+                //gleiche items -> ein item aufnehmen, aus slot eins entfernen (stackgröße beachten)
+                if h.id == s.id {
+                    let Some(max_count) = items.0.get(&h.id).map(|i| i.max_stack) else { return; };
+                    
+                    //wenn bereits max erreicht abbrechen, es wird hier eh nur +1 gerechnet
+                    if s.count >= max_count { return; }
+
+                    //inventarslot -1 item im stack, oder none wenn 0 items da
+                    let new_slot = ItemStack {
+                        id: s.id,
+                        count: s.count - 1,
+                    };
+                    *slot = if new_slot.count < 1 { None} else {
+                        Some(new_slot)
+                    };
+
+                    //schwebende anzeige +1
+                    *held = Some(ItemStack { id: h.id, count: h.count + 1 });
+
+                } else {//verschiedene items einfach tauschen
+                    if !can_place(restriction, h.id, items) { return; }//nichts tun, wenn nicht platzierbar
+                    *held = Some(s);
+                    *slot = Some(h);
+                }
+            }
+            (None, None) => {}
+        }
+
     }
 }
 
+
+fn is_secret(slot: Option<EquipSlot>) -> bool {
+    if let Some(res) = slot {
+        return matches!(res, EquipSlot::Secret(_));
+    } else {
+        return false;
+    }
+}
 pub fn can_place(restriction: Option<EquipSlot>, id: ItemId, items: &Items) -> bool {
     restriction.map_or(true, |s| s.accepts(id, items))
 }

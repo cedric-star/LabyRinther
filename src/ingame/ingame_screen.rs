@@ -79,6 +79,7 @@ pub fn ingame_plugin(app: &mut App) {
                 set_hotkeys,
                 update_selected_hotbar_slot_ui,
                 mov_cam,
+                
             ).run_if(in_state(GameState::InGame))
         )
 
@@ -87,11 +88,12 @@ pub fn ingame_plugin(app: &mut App) {
             Update,
             (
                 //crafting
-                set_craftable_items.run_if(on_timer(Duration::from_millis(200))),
-                craftable_click,
+                //set_craftable_items.run_if(on_timer(Duration::from_millis(200))),
+                //craftable_click,
+                //sync_craftable_ui,
+                
                 update_cursor_visual,
                 update_equipment_ui,
-                sync_craftable_ui,
                 update_inventory,
                 inventory_click.before(update_inventory),
 
@@ -100,6 +102,13 @@ pub fn ingame_plugin(app: &mut App) {
                 update_euqipped_info_text,
                 craftable_hover,
             ).run_if(in_state(InGameState::InventoryOpen))
+        )
+
+        .add_systems(
+            OnExit(InGameState::InventoryOpen),
+            (
+                hide_tooltips,
+            )
         )
 
         //health/mana/armor systeme

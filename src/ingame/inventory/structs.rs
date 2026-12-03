@@ -26,7 +26,7 @@ pub struct InventorySlotUsablesCords(pub usize, pub usize);
 pub struct InventorySlotEquip(pub EquipSlot);
 
 #[derive(Component)]
-pub struct InventorySlotSecret(pub usize);
+pub struct InventorySlotBackpack(pub usize);
 
 #[derive(Component)]
 pub struct InventoryPlayerView;
@@ -74,6 +74,6 @@ pub enum EquipSlot {
     Legs, 
     Boots, 
     Usable(usize), 
-    Secret(usize) 
+    Secret(usize),
 }
 
