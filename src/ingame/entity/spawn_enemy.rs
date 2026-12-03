@@ -187,7 +187,7 @@ pub fn get_enemy_bundle(
                 EnemyHealthBarBackground,
             ), 
             get_hand_bundle(
-                CollisionLayers::new(Layer::EnemyWeapon, [Layer::Player])
+                CollisionLayers::new(Layer::EnemyWeapon, [Layer::Player])//bestimmen, ob ein sensor auslößt (collision zwischen zei collidern)
             ),
         ],
     )

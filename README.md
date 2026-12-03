@@ -12,16 +12,13 @@ Für kommerzielle Nutzung bitte vorher Kontakt aufnehmen: [cdrc.wnsch@gmail.com]
 - ich will KEIN adventure ich will ein roguelike 
 - gegner in wellen kommen immer stärker
 - man muss waffen aus gegner drops und boss drops craften und kämpfen
+- regionen als ringe: mitte startet, erster ring, ...
+  - größerer ring, bessere items
+  - gegner werden konstant stärker
 
-- keine großartigen anderen dinge ig nochmal nachdenkene uiuiui
 # NEXT
-- inventar/ui anzeige nicht als fettes system, sonder über gamestate (Ingame(IngameState) oder so) 
 - enemy nicht rein sekundnebasiert, sondern wellenbasiert spawnen (zb. jede minute eine welle, mit verschiedenen größen)
-- enemies halten waffe in hand
-- enemies greifen an
-
----
-- physics engine (rapier, avian)
+- schwerter können nicht durch wände angreifen
 - shader einlesen
 - partikel mit extra plugins: (bevy_hanabi, bevy_enoki)
   - beim laufen auf boden

@@ -25,7 +25,6 @@ impl Default for Mana {
 }
 
 pub fn get_hand_bundle(layers: CollisionLayers) -> impl Bundle {
-
     (
         HandPivot,
         Visibility::default(),

@@ -5,6 +5,7 @@ use crate::ingame::player::structs::*;
 use crate::ingame::items::attack::structs::*;
 use crate::ingame::entity::structs::*;
 use crate::ingame::entity::enemy::*;
+use crate::ingame::structs::Layer;
 
 
 //setzt im active attack cooldown/hit zeiten
@@ -158,11 +159,15 @@ pub fn animate_held_item(
 //erkennt überlappung zwischen waffen-sensor und setzt damage
 pub fn weapon_contact(
     items: Res<Items>,
+    spatial: SpatialQuery,
     weapons: Query<(&CollidingEntities, &ChildOf), (With<HeldItemSprite>, Without<ColliderDisabled>)>,
     pivots: Query<&ChildOf, With<HandPivot>>,
     mut attackers: Query<(&mut Attacker, &Transform)>,
     mut targets: Query<(&mut Health, &Transform, &ComputedMass, Forces), With<Hittable>>,
 ) {
+    //um angriffe durch wände zu unterbinden
+    let wall_filter = SpatialQueryFilter::from_mask(Layer::Wall);
+
     for (colliding, parent) in &weapons {
         let Ok(pivot_parent) = pivots.get(parent.parent()) else { continue; };
         let owner = pivot_parent.parent();
@@ -185,6 +190,21 @@ pub fn weapon_contact(
             if target == owner || active.hit_entities.contains(&target) { continue; }
 
             if let Ok((mut health, transform, mass, mut forces)) = targets.get_mut(target) {//hier passiert der hit
+                //sichtlinie (wand) prüfen
+                let from = attacker_tf.translation.truncate();
+                let to = transform.translation.truncate();
+                let delta = to - from;
+                let dist = delta.length();
+
+                if let Ok(dir) = Dir2::new(delta) {
+                    if let Some(hit) = spatial.cast_ray(from, dir, dist, true, &wall_filter) {
+                        // Wand liegt vor dem Ziel: kein Treffer
+                        // (hier kein push in hit_entities, damit der Treffer nur blockiert wird)
+                        let _ = hit;
+                        continue;
+                    }
+                }
+                
                 health.health_points -= damage;
                 active.hit_entities.push(target);
                 let knockback = weapon_def.base.knockback;
