@@ -60,7 +60,7 @@ pub fn ingame_plugin(app: &mut App) {
         .add_systems(
             FixedUpdate,
             (
-                set_enemy_movement.run_if(has_authority), 
+                //set_enemy_movement.run_if(has_authority), 
                 move_enemies.run_if(has_authority), //nur Host/Singleplayer simuliert Gegner
             ).chain().run_if(in_state(GameState::InGame)),
         )
@@ -135,12 +135,13 @@ pub fn ingame_plugin(app: &mut App) {
         .add_systems(
             Update,
             (
-                set_enemy_player_seen.run_if(has_authority), 
+                //set_enemy_player_seen.run_if(has_authority), 
                 set_waves.run_if(has_authority),        
                 spawn_enemy_near_player.run_if(enemy_spawn_ready),
                 tick_enemy_spawn_timer,
                 draw_enemy_health_bar, // läuft überall: Geister haben Health + EnemyHealthBar
                 enemy_attack.run_if(has_authority), //erstmal durchgehend angreifen
+                update_enemy_path.run_if(has_authority),
             ).run_if(in_state(GameState::InGame)),
         )
 

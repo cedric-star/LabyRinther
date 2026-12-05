@@ -108,6 +108,7 @@ pub trait CordsExt {
 
     //funky extra funcs
     fn transform_to_tile(tr: &Transform) -> Self; //nimmt eine world pos und berechnet tile koordinate
+    fn vec2_to_tile(vec: Vec2) -> IVec2;
     fn get_surrounding(&self, size: i32) -> Vec<IVec2>;
 }
 
@@ -130,8 +131,11 @@ impl CordsExt for IVec2 {
     fn region_to_chunk(self) -> IVec2 { self * REGION_SIZE }
 
     fn transform_to_tile(tr: &Transform) -> Self {
-        tr.translation 
-            .truncate()
+        IVec2::vec2_to_tile(tr.translation.truncate())
+    }
+
+    fn vec2_to_tile(vec: Vec2) -> IVec2 {
+        vec
             .floor()
             .as_ivec2() 
             .world_to_tile()
@@ -180,6 +184,17 @@ pub enum Direction {
 }
 
 impl Direction {
+    //direction zu einem richtingsvektor
+    pub fn to_vec(&self) -> Vec2 {
+        match self {
+            Direction::North => Vec2::new(0.0, 1.0),
+            Direction::East => Vec2::new(1.0, 0.0),
+            Direction::South => Vec2::new(0.0, -1.0),
+            Direction::West => Vec2::new(-1.0, 0.0),
+
+        }
+    }
+
     /// angle in Grad, wie von Vec2::to_angle().to_degrees() geliefert:
     /// 0° = Ost (+X), 90° = Nord (+Y), gegen den Uhrzeigersinn
     pub fn from_angle_deg(angle: f32) -> Direction {

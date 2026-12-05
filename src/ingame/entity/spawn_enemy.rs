@@ -1,5 +1,4 @@
 use bevy::prelude::*;
-use bevy::sprite::Anchor;
 use rand::prelude::*;
 use avian2d::prelude::*;
 use crate::ingame::entity::util::get_hand_bundle;

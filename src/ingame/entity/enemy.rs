@@ -20,8 +20,15 @@ pub struct Enemy {
 
 #[derive(Component, PartialEq)]
 pub enum EnemyTarget {
-    NextPlayer,
+    NextPlayer(EnemyPath),
     Nothing(MovementState),//einfach irgendeine random richtung
+}
+
+#[derive(Default, Component, PartialEq)]
+pub struct EnemyPath {
+    pub waypoints: Vec<Vec2>, //weltkoordinaten
+    pub target_tile: IVec2,
+    pub repath_timer: Timer,
 }
 
 #[derive(Component)]
@@ -36,9 +43,14 @@ impl Enemy {
     pub fn new() -> Self {
         Self {
             weapon: ItemId::WoddenDagger,
-            target: EnemyTarget::Nothing(MovementState::Standing(
+            target: EnemyTarget::NextPlayer(EnemyPath {
+                waypoints: Vec::new(),
+                target_tile: IVec2::ZERO,
+                repath_timer: Timer::default(),
+            }),
+            /*target: EnemyTarget::Nothing(MovementState::Standing(
                 StandingMovementState { current: 0.0, max: 2.0 }
-            )),
+            )),*/
             stop_distance: 4.0,
             heading: Direction::North,
             size: PLAYER_WIDTH,

@@ -14,6 +14,9 @@ pub trait Grid {
 
     //kann enemy einen punkt (transformtranslation) sehen?
     fn can_view(&self, viewer: &Enemy, viewer_pos: &Transform, to_view: &Transform) -> bool;
+
+    //freie sichtlinie zwischen zwei tiles?
+    fn has_line_of_sight(&self, from: IVec2, to: IVec2) -> bool;
 }
 
 #[derive(SystemParam)]
@@ -49,15 +52,14 @@ impl Grid for WorldGrid<'_, '_> {
         //2 view tile
         let to = IVec2::transform_to_tile(to_view);
 
+        /*
         //wenn to_view direkt um enemy ist dann wird er immer gesehen
         let tiles_near_enemy = from_tile.get_surrounding(3);
-        if tiles_near_enemy.contains(&to) { return true; }
+        
+        if tiles_near_enemy.contains(&to) { return true; } */
 
         if Direction::from_vec(dir_vec) != viewer.heading { return false; }
 
-
-
- 
         //current für algorithmus setzen
         let mut cur = from_tile;
 
@@ -79,6 +81,32 @@ impl Grid for WorldGrid<'_, '_> {
             if cur != to && self.block_sight(cur) { return false; }
         }
 
+        true
+    }
+
+    //bresenham aus can_view, ohne heading-check
+    fn has_line_of_sight(&self, from: IVec2, to: IVec2) -> bool {
+        //current für algorithmus setzen
+        let mut cur = from;
+    
+        // Bresenham-Vorbereitung
+        let d = (to - from).abs();                      // Abstand in Tiles pro Achse
+        let step = IVec2::new(                          // Schrittrichtung: +1 oder -1
+            if from.x < to.x { 1 } else { -1 },
+            if from.y < to.y { 1 } else { -1 },
+        );
+        let mut err = d.x - d.y;                        // Fehlerterm: Abweichung von der idealen Geraden
+    
+        while cur != to {
+            let e2 = 2 * err;
+            // Je nach Fehlerterm in x, in y oder in beide Richtungen einen Schritt gehen
+            if e2 > -d.y { err -= d.y; cur.x += step.x; }
+            if e2 <  d.x { err += d.x; cur.y += step.y; }
+    
+            // Zwischenfelder auf Wand prüfen; das Zielfeld selbst nicht
+            if cur != to && self.block_sight(cur) { return false; }
+        }
+    
         true
     }
 }
