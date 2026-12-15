@@ -47,7 +47,7 @@ pub fn spawn_enemy_near_player(
     //filtered: only chunks near player (number based on settings)
     let chunks_2_spawn_enemies: Vec<&Chunk> = chunks_spawn_enemy(chunk_vec, s.gameplay.chunks_enemy_spawnable, IVec2::transform_to_tile(player).tile_to_chunk());
 
-    for _ in 1..=5 {
+    for _ in 1..=s.gameplay.enemy_waves.enemy_num {
         //a world koordinate, where a place is free
         let Some(enemy_spawn_point) = find_enemy_spawn_point(p_pos, &chunks_2_spawn_enemies) else {continue;};
 

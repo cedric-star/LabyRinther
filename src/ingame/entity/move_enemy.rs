@@ -20,12 +20,16 @@ use crate::ingame::entity::structs::*;
 //finde nächsten spieler, und update EnemyPath 
 pub fn update_enemy_path(
     mut enemies: Query<(&mut Enemy, &Transform)>,
-    mut players: Query<&Transform, Or<(With<Player>, With<RemotePlayer>)>>,
+    players: Query<&Transform, Or<(With<Player>, With<RemotePlayer>)>>,
     time: Res<Time>,
+    grid: WorldGrid,
 ) {
     let delta = time.delta();
 
-    for (mut enemy, tf) in enemies {
+    //für jeden enemy pfad finden
+    for (mut enemy, tf) in &mut enemies {
+        let enemy_heading = enemy.heading.clone();
+        
         //path extrahieren
         let EnemyTarget::NextPlayer(path) = &mut enemy.target else { continue; };
 
@@ -37,16 +41,28 @@ pub fn update_enemy_path(
         let Some(target) = nearest_player(&players.iter().collect(), tf)
         else { continue };
 
-        let mut new_path: Vec<Vec2> = Vec::new();
-        let mut right = tf.translation.truncate();
-        right.x += 200.0;
-        new_path.push(right);
+        //neuen pfad generiern
+        let new_path = grid.search_path(tf.translation.truncate(), target, enemy_heading);
 
-        *path = EnemyPath {
-            waypoints: new_path,
-            target_tile: IVec2::vec2_to_tile(target),
-            repath_timer: Timer::from_seconds(2.0, TimerMode::Once),
-        }        
+
+        match new_path {
+            Some(new_path) => {
+                *path = EnemyPath {
+                    waypoints: new_path,
+                    target_tile: IVec2::vec2_to_tile(target),
+                    repath_timer: Timer::from_seconds(2.0, TimerMode::Once),
+                } 
+            }
+
+            None => {
+                enemy.target = EnemyTarget::Nothing(MovementState::Standing(StandingMovementState {
+                    current: 0.0,
+                    max: 5.0,
+                }));
+            }
+        }
+
+       
     }
 }
 

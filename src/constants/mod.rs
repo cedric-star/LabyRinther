@@ -26,8 +26,8 @@ pub const REGION_TILE_SIZE_VEC2: IVec2 = IVec2::splat(REGION_TILE_SIZE);
 pub const REGION_SIZE_VEC2: IVec2 = IVec2::splat(REGION_SIZE);
 
 // Zellraster
-pub const CELL_FLOOR: i32 = 3; // Gangbreite in Tiles
-pub const CELL_PITCH: i32 = 4; // Gang + Wand (dickere Wände: 5)
+pub const CELL_FLOOR: i32 = 3; // Gangbreite in Tiles, sollte immer ungerade bleiben bitte
+pub const CELL_PITCH: i32 = 4; // Gang + Wand (dickere wände: 5)
 pub const GRID_SIZE: usize = ((REGION_TILE_SIZE - 1) / CELL_PITCH) as usize;
 pub const LOOP_PERCENT: u64 = 4; // Chance in %, zusätzliche Wände zu öffnen
 

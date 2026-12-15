@@ -20,7 +20,7 @@ pub struct Enemy {
 
 #[derive(Component, PartialEq)]
 pub enum EnemyTarget {
-    NextPlayer(EnemyPath),
+    NextPlayer(EnemyPath), //alle paar sekunden pfad zum player suchen -> verfolgen
     Nothing(MovementState),//einfach irgendeine random richtung
 }
 

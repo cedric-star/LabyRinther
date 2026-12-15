@@ -21,43 +21,42 @@
         pkgs = import nixpkgs {
           inherit system overlays;
         };
+
+        rustToolchain = pkgs.rust-bin.stable.latest.default.override {
+          extensions = [ "rust-src" "rust-analyzer" "clippy" "rustfmt" ];
+        };
+
+        linuxLibs = with pkgs; [
+          alsa-lib
+          vulkan-loader
+          udev
+          libx11
+          libxcursor
+          libxi
+          libxrandr
+          libxkbcommon
+          wayland
+        ];
       in
       {
-        devShells.default =
-          with pkgs;
-          mkShell {
-            buildInputs = [
-              # Rust dependencies
-              (rust-bin.stable.latest.default.override { extensions = [ "rust-src" ]; })
-              pkg-config
-            ]
-            ++ lib.optionals (lib.strings.hasInfix "linux" system) [
-              # for Linux
-              # Audio (Linux only)
-              alsa-lib
-              # Cross Platform 3D Graphics API
-              vulkan-loader
-              # For debugging around vulkan
-              vulkan-tools
-              # Other dependencies
-              libudev-zero
-              libx11
-              libxcursor
-              libxi
-              libxrandr
-              libxkbcommon
-              wayland
-            ];
-            RUST_SRC_PATH = "${pkgs.rust.packages.stable.rustPlatform.rustLibSrc}";
-            LD_LIBRARY_PATH = lib.makeLibraryPath [
-              vulkan-loader
-              libx11
-              libxi
-              libxcursor
-              libxkbcommon
-              wayland
-            ];
-          };
+        devShells.default = pkgs.mkShell {
+          nativeBuildInputs = with pkgs; [
+            rustToolchain
+            pkg-config
+            clang
+            mold
+          ];
+
+          buildInputs =
+            [ ]
+            ++ pkgs.lib.optionals pkgs.stdenv.isLinux (linuxLibs ++ [ pkgs.vulkan-tools ]);
+
+          RUST_SRC_PATH = "${rustToolchain}/lib/rustlib/src/rust/library";
+
+          LD_LIBRARY_PATH = pkgs.lib.optionalString pkgs.stdenv.isLinux (
+            pkgs.lib.makeLibraryPath linuxLibs
+          );
+        };
       }
     );
 }

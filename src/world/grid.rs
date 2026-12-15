@@ -1,5 +1,7 @@
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
+use std::collections::HashMap;
+
 use crate::components::*;
 use crate::resources::*;
 use crate::constants::*;
@@ -9,6 +11,9 @@ pub trait Grid {
     //eingabe tilekoordinate -> tile? (floor, wall, ...)
     fn tile(&self, t: IVec2) -> Option<Tile>;
 
+    //nimmt eine zilekoordinate -> findet im zellenraster des labyrinths das mittlere tile der zelle, in dem eingabe tile liegt
+    fn cell_middletile_by_tile(&self, t: IVec2, dir: Direction) -> Option<IVec2>;
+
     //blockiert ein tile ein sichtfeld? (wie eine wall)
     fn block_sight(&self, t: IVec2) -> bool;
 
@@ -17,6 +22,8 @@ pub trait Grid {
 
     //freie sichtlinie zwischen zwei tiles?
     fn has_line_of_sight(&self, from: IVec2, to: IVec2) -> bool;
+
+    fn search_path(&self, from: Vec2, to: Vec2, from_heading: Direction) -> Option<Vec<Vec2>>;
 }
 
 #[derive(SystemParam)]
@@ -40,6 +47,39 @@ impl Grid for WorldGrid<'_, '_> {
             Some(Tile::Wall) | None => true,
             Some(_) => false,
         }
+    }
+
+    //option, weil koordinate eigentlich immer floor sein sollte (gibt nur korrekte floor tile sonst none)
+    //wenn eingabe auf einer wand ist, dann wird tile in richtung von direction genommen
+    fn cell_middletile_by_tile(&self, t: IVec2, dir: Direction) -> Option<IVec2> {
+        let local = t.rem_euclid(REGION_TILE_SIZE_VEC2);
+        let region_origin = t - local;
+
+        // forward = true: bei Wandspalte die Zelle in positiver Richtung nehmen
+        fn one_axis(n: i32, forward: bool) -> i32 {
+            let offset = (n - 1).rem_euclid(CELL_PITCH);
+            let mid = n - offset + CELL_FLOOR / 2;          // Mitte der Zelle davor
+            if offset >= CELL_FLOOR && forward {
+                mid + CELL_PITCH                            // Mitte der Zelle danach
+            } else {
+                mid
+            }
+        }
+
+        // pro Achse: schaut der Enemy in positive Richtung dieser Achse?
+        // annahme: North = +y, East = +x (bei umgekehrter y-achse north/south tauschen)
+        let (fwd_x, fwd_y) = match dir {
+            Direction::East  => (true,  false),
+            Direction::North => (false, true),
+            Direction::West | Direction::South => (false, false),
+        };
+
+        let x = one_axis(local.x, fwd_x);
+        let y = one_axis(local.y, fwd_y);
+
+        let new_tile = IVec2::new(x, y) + region_origin;
+        if self.tile(new_tile)? != Tile::Floor { return None; }
+        Some(new_tile)
     }
 
 
@@ -108,5 +148,103 @@ impl Grid for WorldGrid<'_, '_> {
         }
     
         true
+    }
+    
+    //dfs
+    //findet weg zellenbasiert
+    //zellen durch labyrinth-generator gegeben
+    fn search_path(&self, from: Vec2, to: Vec2, from_heading: Direction) -> Option<Vec<Vec2>> {
+        //ein vec aus mittelpunkten von zellen (tiles)
+        let from_tile = self.cell_middletile_by_tile(from.as_ivec2().world_to_tile(), from_heading)?;
+        let to_tile = self.cell_middletile_by_tile(to.as_ivec2().world_to_tile(), from_heading.opposite())?;
+
+        //cell pitch ist offset von einer zellenmitte zur nächsten (himmelsrichtung egal)
+        //wandprüfung: bei offset 2: (cellfloor - 1) / 2 + (cellpitch - cellfloor)
+        //speichert (nextcell, possiblewall) als tupel (immer zwischen zwei zellmittelpunkten kann eine wall sein)
+        let nexts: Vec<(IVec2, IVec2)> = vec![
+            (IVec2::new(-CELL_PITCH, 0), IVec2::new(-2, 0)),
+            (IVec2::new(CELL_PITCH, 0), IVec2::new(2, 0)),
+            (IVec2::new(0, -CELL_PITCH), IVec2::new(0, -2)),
+            (IVec2::new(0, CELL_PITCH), IVec2::new(0, 2)),
+        ];
+
+        //stack für suche
+        let mut stack: Vec<IVec2> = Vec::new();
+        stack.push(from_tile);
+
+        //came_from -> besuchte knoten + vorgänger dieses knotens
+        let mut came_from: HashMap<IVec2, IVec2> = HashMap::new();
+        came_from.insert(from_tile, from_tile);
+
+        let mut found = false;
+        while let Some(cur) = stack.pop() {
+            //abbruch, wenn gefunden
+            if cur == to_tile {
+                found = true;
+                break;
+            }
+
+
+
+            //alle 4 nachbarn iterieren (einmal nächste teil, und potentielle wall dazwischen)
+            for (next, wall) in nexts.iter() {
+                //nächste potentielle wall und wegpunkt bestimmten
+                let next_point = cur + next;
+                let next_wall = cur + wall;
+
+                //wenn bereits besucht, dann continue
+                if came_from.contains_key(&next_point) { continue; }
+
+                //nächsten wegpunkt überprüfen (existier? und ist begehbar?)
+                if let Some(t) = self.tile(next_point) {
+                    if t != Tile::Floor { continue; }
+                } else { continue; }
+
+                //nächste wall überprüfen (existier? und kann man durchlaufen?)
+                if let Some(t) = self.tile(next_wall) {
+                    if t.get_z_layer() != ZLayer::Floor { continue; }
+                } else { continue; }
+
+                came_from.insert(next_point, cur); //vorgänger (cur) merken
+                stack.push(next_point);
+            }
+        }
+
+        //none zurückgeben, wenn kein weg gefunden wurde
+        if !found { return None; }
+        
+
+        //pfad
+        let mut waypoints: Vec<IVec2> = Vec::new();
+
+        //pfad rückwärts, vom ziel zum start aufbauen
+        let mut cur = to_tile; //am ende anfangen
+        while cur != from_tile { //solange neuen wegpunkt hinzufügen, bis anfang erreicht ist
+            waypoints.push(cur);
+            cur = came_from[&cur];
+        }
+        waypoints.push(from_tile);
+        waypoints.reverse();//umdrehen
+        
+        let mut res: Vec<Vec2> = waypoints
+            .iter()
+            .map(|p| p.tile_to_world().as_vec2())
+            .collect();
+
+        //überprüfen, ob enemy schon am ersten punkt war, wenn ja den nicht ablaufen
+        if res.len() > 1 {
+            //ersten & zweiten punk
+            let p0 = res[0];
+            let p1 = res[1];
+
+            //von p0 aus, gegner ist schon in richtung w1 -> p0 liegt hinter gegenr
+            //dot = skalarprodukt -> zwischen richtungsvektor von p0 zu player und richtungsvektor p0 zu p1
+            if (from - p0).dot(p1 - p0) > 0.0 {
+                res.remove(0);
+            }
+        }
+
+        res.push(to);
+        Some(res)
     }
 }

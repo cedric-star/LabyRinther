@@ -24,7 +24,7 @@ pub struct LastState(pub Option<GameState>);
 #[derive(Component)]
 pub struct GameEntity;
 
-
+#[derive(PartialEq)]
 pub enum ZLayer {
     Floor,
     Wall, 

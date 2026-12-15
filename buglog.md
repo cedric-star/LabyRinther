@@ -2,3 +2,5 @@
     -> über ressource oder so setzen 
 
 - gegner wollen noch durch wand angreifen...
+
+- wenn gegner despawnt by health stürtzt spiel ab? (nur manchmal???)

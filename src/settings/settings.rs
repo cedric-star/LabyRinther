@@ -124,7 +124,7 @@ impl Default for GameSettings {
                 walk_border_factor: 1.5,
                 enemy_waves: EnemyWaveSettings {
                     free_time: 5.0,
-                    enemy_num: 5,
+                    enemy_num: 1,
                 }
             },
             derived: DerivedSettings::default(),
