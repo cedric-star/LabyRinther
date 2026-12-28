@@ -1,5 +1,6 @@
 use bevy::prelude::*;
 use crate::components::*;
+use crate::ingame::entity::enemy_waves_ui::*;
 use crate::util::ui::constants::*;
 use crate::ingame::player::structs::*;
 use crate::settings::settings::*;
@@ -9,6 +10,7 @@ use crate::ingame::recipes::ui::*;
 use crate::ingame::structs::*;
 use crate::ingame::inventory::ui::*;
 use crate::ingame::inventory::structs::*;
+
 
 
 pub fn spawn_ui(
@@ -51,6 +53,7 @@ pub fn spawn_ui(
             get_inventory(&asset_server, &s),
             get_craftable_item_field(&s, &player, &craftable_items),
             get_cursor(),
+            get_wave_bar(),
             (
                 HotBar,
                 Node {

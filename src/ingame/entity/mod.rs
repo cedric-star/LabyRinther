@@ -6,3 +6,4 @@ pub mod enemy;
 pub mod move_enemy;
 pub mod spawn_enemy;
 pub mod enemy_waves;
+pub mod enemy_waves_ui;

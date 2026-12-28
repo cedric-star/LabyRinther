@@ -44,7 +44,6 @@ pub fn update_enemy_path(
         //neuen pfad generiern
         let new_path = grid.search_path(tf.translation.truncate(), target, enemy_heading);
 
-
         match new_path {
             Some(new_path) => {
                 *path = EnemyPath {
@@ -55,6 +54,7 @@ pub fn update_enemy_path(
             }
 
             None => {
+                println!("no path found!");
                 enemy.target = EnemyTarget::Nothing(MovementState::Standing(StandingMovementState {
                     current: 0.0,
                     max: 5.0,
@@ -65,34 +65,6 @@ pub fn update_enemy_path(
        
     }
 }
-
-
-
-/*pub fn move_enemy_by_waypoints(
-    mut enemies: Query<&mut LinearVelocity, &mut Anim, &mut Enemy, &Stats, &Transform>,
-    time: Res<Time>,
-) {
-    for (mut path, tf) in enemies {
-
-    }
-}
-
-//hat ein enemy einen player gesehen? -> dann soll verfolgung aufgenommen werden!
-pub fn set_enemy_player_seen(
-    mut enemies: Query<(&mut Enemy, &Transform)>,
-    grid: WorldGrid,
-    players: Query<&Transform, Or<(With<Player>, With<RemotePlayer>)>>, 
-) {
-    for (mut enemy, transform) in &mut enemies {
-        if enemy.target == EnemyTarget::NextPlayer { continue; }
-        for p in &players { 
-            if grid.can_view(&enemy, transform, p) {
-                enemy.target = EnemyTarget::NextPlayer;
-                break;
-            }
-        }
-    }
-}*/
 
 //schaltet zwischen movementstate(warten, laufen, ...)
 pub fn set_enemy_movement(

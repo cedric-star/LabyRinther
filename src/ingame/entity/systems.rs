@@ -30,7 +30,7 @@ pub fn despawn_enemy_by_health(
     for (health, entity) in &enemies {
         if health.health_points <= 0.0 {
             commands.entity(entity).despawn();
-            if enemy_res.alive != 0 {
+            if enemy_res.alive > 0 {
                 enemy_res.alive = enemy_res.alive.saturating_sub(1);//over/underflow verhinder
             }
         }

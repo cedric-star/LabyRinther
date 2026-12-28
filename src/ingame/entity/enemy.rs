@@ -52,7 +52,7 @@ impl Enemy {
                 StandingMovementState { current: 0.0, max: 2.0 }
             )),*/
             stop_distance: 4.0,
-            heading: Direction::North,
+            heading: Direction::North, // allgemeiner default
             size: PLAYER_WIDTH,
         }
     }

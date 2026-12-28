@@ -20,6 +20,7 @@ use crate::ingame::items::attack::structs::*;
 use crate::ingame::entity::move_enemy::*;
 use crate::ingame::entity::spawn_enemy::*;
 use crate::ingame::entity::enemy_waves::*;
+use crate::ingame::entity::enemy_waves_ui::*;
 use crate::net::{enemy_spawn_ready, tick_enemy_spawn_timer, has_authority};
 
 pub fn ingame_plugin(app: &mut App) {
@@ -74,7 +75,8 @@ pub fn ingame_plugin(app: &mut App) {
             Update,
             (
                 show_inventory, //zeigt inventar an, anhand von ingame state
-                update_hotbar_items_ui,
+                update_hotbar_items_ui, //zeigt hotbar & ausgewähltes item an
+                update_wave_bar,
 
                 set_hotkeys,
                 update_selected_hotbar_slot_ui,
@@ -118,7 +120,6 @@ pub fn ingame_plugin(app: &mut App) {
                 update_bars,
                 mana_regen.run_if(on_timer(Duration::from_secs(1))),
                 health_regen.run_if(on_timer(Duration::from_secs(1))),
-                despawn_enemy_by_health.run_if(has_authority), // NEU: Tod von Gegnern entscheidet der Host
             ).run_if(in_state(GameState::InGame)),
         )
 
@@ -170,11 +171,14 @@ pub fn ingame_plugin(app: &mut App) {
         //---------
         //nach normalen updates
 
-        //angriff/schaden
+        //angriff/schaden systeme 
         .add_systems(
             PostUpdate,
-            // NEU: Treffer/Schaden wird nur vom Host berechnet
-            weapon_contact.after(TransformSystems::Propagate).run_if(has_authority),
+            //treffer/schaden immer nur vom host
+            (
+                weapon_contact.after(TransformSystems::Propagate).run_if(has_authority),
+                despawn_enemy_by_health.run_if(has_authority),
+            ).chain()
         );
         //---------
 }

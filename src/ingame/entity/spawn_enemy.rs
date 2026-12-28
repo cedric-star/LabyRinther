@@ -13,6 +13,7 @@ use crate::ingame::structs::*;
 use crate::ingame::entity::enemy_waves::*;
 use crate::ingame::entity::enemy::*;
 use crate::net::RemotePlayer;
+use crate::world::grid::*;
 
 //system dass enemies spawnt
 pub fn spawn_enemy_near_player(
@@ -25,6 +26,7 @@ pub fn spawn_enemy_near_player(
     spatial_query: SpatialQuery,
     mut enemy_res: ResMut<Enemies>,
     players: Query<&Transform, Or<(With<Player>, With<RemotePlayer>)>>,
+    grid: WorldGrid,
 ) {
     //anhand von wave-logik spawnen / abbrechen
     if !enemy_res.is_active || 
@@ -52,7 +54,7 @@ pub fn spawn_enemy_near_player(
         let Some(enemy_spawn_point) = find_enemy_spawn_point(p_pos, &chunks_2_spawn_enemies) else {continue;};
 
         //schauen ob da schon ein gegner ist
-        if spatial_query.shape_intersections(
+        if !spatial_query.shape_intersections(
             &Collider::circle(PLAYER_WIDTH / 2.0), 
             enemy_spawn_point.truncate(),
             0.0,
@@ -61,7 +63,20 @@ pub fn spawn_enemy_near_player(
                 Layer::Player,
                 Layer::Wall,
             ])
-        ).is_empty() {// wenn frei dann spawnen und loop unterbrechen
+        ).is_empty() {
+            continue;
+        } //wenn nicht insgesammt 5 mal neu probieren einen punkt zu finden
+        
+        //schauen, ob pfad zum player existiert
+        if !grid
+            .search_path(enemy_spawn_point.truncate(), p_pos.truncate(), Direction::North)
+            .is_some() 
+        { 
+            println!("chose another spawn point, bc theres no way to player!");
+            continue; 
+        }
+        
+        // wenn frei dann spawnen und loop unterbrechen
             commands.spawn(get_enemy_bundle(
                 enemy_spawn_point,
                 &asset_server, 
@@ -69,8 +84,9 @@ pub fn spawn_enemy_near_player(
             ));
             enemy_res.spawned_this_wave += 1;
             enemy_res.alive += 1;
+            println!("enemy spawned!");
             break;
-        }//wenn nicht insgesammt 5 mal neu probieren einen punkt zu finden
+        
     }
 }
 
