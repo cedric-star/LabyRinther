@@ -2,7 +2,8 @@ use bevy::math::*;
 use crate::components::*;
 use crate::constants::*;
 use crate::util::seed_service::*;
-
+use crate::world::bioms::*;
+use crate::world::bioms::*;
 pub struct Rng(pub u64);
 
 impl Rng {
@@ -282,6 +283,8 @@ pub fn generate_region(world_seed: u64, r: IVec2) -> Region {
         room.entry_cords.x += cords.x;
         room.entry_cords.y += cords.y;
     }
+    
+    let biom_id = BiomId::get_by_seed(world_seed, r);
 
-    Region { cords, rooms, map }
+    Region { cords, rooms, map, biom_id}
 }

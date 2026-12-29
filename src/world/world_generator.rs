@@ -12,7 +12,7 @@ use crate::net::RemotePlayer;
 
 pub fn load_map(
     mut commands: Commands,
-        players: Query<&Transform, Or<(With<Player>, With<RemotePlayer>)>>,
+    players: Query<&Transform, Or<(With<Player>, With<RemotePlayer>)>>,
     mut pool: ResMut<ChunkPool>,
     asset_server: Res<AssetServer>,
     seed: Res<WorldSeed>,
@@ -99,7 +99,7 @@ pub fn load_map(
                             parent.spawn((
                                 GameEntity,
                                 Sprite {
-                                    image: asset_server.load(tile.asset()),
+                                    image: asset_server.load(tile.asset(region.biom_id)),
                                     custom_size: Some(IVec2::new(TILE_SIZE, TILE_SIZE).as_vec2()),
                                     ..default()
                                 },

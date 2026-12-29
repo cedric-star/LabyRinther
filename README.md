@@ -10,11 +10,19 @@ Für kommerzielle Nutzung bitte vorher Kontakt aufnehmen: [cdrc.wnsch@gmail.com]
 
 # IDEEN
 - ich will KEIN adventure ich will ein roguelike 
+- jede region hat ein thema
 - gegner in wellen kommen immer stärker
 - man muss waffen aus gegner drops und boss drops craften und kämpfen
 - regionen als ringe: mitte startet, erster ring, ...
   - größerer ring, bessere items
   - gegner werden konstant stärker
+
+## biome
+- stein/höhlen
+- bibliothek
+- spukhaus
+- eishöhle
+- ...
 
 # NEXT
 - enemy nicht rein sekundnebasiert, sondern wellenbasiert spawnen (zb. jede minute eine welle, mit verschiedenen größen)

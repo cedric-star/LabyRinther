@@ -1,5 +1,6 @@
 use bevy::prelude::*;
 use crate::{constants::*, ingame::entity::enemy::EnemyHealthBar};
+use crate::world::bioms::*;
 
 #[derive(Clone, Copy, Default, Eq, PartialEq, Debug, Hash, States)]
 pub enum GameState {
@@ -67,10 +68,10 @@ pub enum Tile {
 }
 
 impl Tile {
-    pub fn asset(self) -> &'static str {
+    pub fn asset(self, biom_id: BiomId) -> &'static str {
         match self {
             Tile::Wall => "wall_simple.png",
-            Tile::Floor => "ground_simple.png",
+            Tile::Floor => biom_id.get_floor_asset(),
             Tile::RoomFloor => "room_ground_simple.png", // später eigene Textur
             Tile::RoomEntry => "ground_simple.png",     // später eigene Textur
         }
@@ -159,6 +160,7 @@ impl CordsExt for IVec2 {
 #[derive(Component, Clone, Debug)]
 pub struct Region {
     pub cords: IVec2,
+    pub biom_id: BiomId,
     pub rooms: Vec<Room>,
     pub map: crate::world::region::RegionMap,
 }
